@@ -56,8 +56,6 @@ void loop() {
     }
 
     oldPos = newPos;
-    Serial.print("New Pos:");
-    Serial.println(newPos);
   }
   if (newPos > 12){
     newPos = 0;
@@ -65,21 +63,23 @@ void loop() {
   }
   xShift = newPos * 32;
   drawbox(xShift, yShift);
-  if (xShift > 65 && yShift == 0) {
-    Serial.print("Got Here: ");
-    Serial.print(xShift);
-    Serial.print(", ");
-    Serial.println(yShift);
+  if (xShift >= 128 && yShift == 0) {
     myEnc.write(0);
     oldPos = 0;
     xShift = 0;
     yShift = 32;
-  } else if (xShift > 65 && yShift == 32) {
+  } else if (xShift >= 128 && yShift == 32) {
     myEnc.write(0);
     oldPos = 0;
     xShift = 0;
     yShift = 0;
   }
+    Serial.print("New Pos:");
+    Serial.print(newPos);
+    Serial.print(" yShift");
+    Serial.print(yShift);
+    Serial.print(" xShift");
+    Serial.println(xShift);
 }
 
 void testdrawrect(void) {
