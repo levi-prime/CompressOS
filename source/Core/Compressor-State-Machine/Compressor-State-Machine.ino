@@ -51,35 +51,45 @@ int yShift = 0;
 void loop() {
   long newPos = (myEnc.read() / 4); // devide by 4 to fix 4x input jump
   if (newPos != oldPos) {
-    if(newPos < 0){
+    if(newPos < 1 || newPos > 9){
       myEnc.write(0);
+      newPos = 1;
     }
-
-    oldPos = newPos;
   }
-  if (newPos > 12){
-    newPos = 0;
-    oldPos = newPos;
-  }
-  xShift = newPos * 32;
-  drawbox(xShift, yShift);
-  if (xShift >= 128 && yShift == 0) {
-    myEnc.write(0);
-    oldPos = 0;
-    xShift = 0;
-    yShift = 32;
-  } else if (xShift >= 128 && yShift == 32) {
-    myEnc.write(0);
-    oldPos = 0;
-    xShift = 0;
-    yShift = 0;
+  
+  switch (newPos) {
+    case 1:
+      drawbox(0, 0);
+      break;
+    case 2:
+      drawbox(32, 0);
+      break;
+    case 3:
+      drawbox(64, 0);
+      break;
+    case 4:
+      drawbox(96, 0);
+      break;
+    case 5:
+      drawbox(0, 32);
+      break;
+    case 6:
+      drawbox(32, 32);
+      break;
+    case 7:
+      drawbox(64, 32);
+      break;
+    case 8:
+      drawbox(96, 32);
+      break;
+    case 9:
+      newPos = 1;
+      oldPos = 1;
+      myEnc.write(0);
+      break;
   }
     Serial.print("New Pos:");
-    Serial.print(newPos);
-    Serial.print(" yShift");
-    Serial.print(yShift);
-    Serial.print(" xShift");
-    Serial.println(xShift);
+    Serial.println(newPos);
 }
 
 void testdrawrect(void) {
