@@ -52,70 +52,53 @@ void setup() {
 void loop() {
   newPos = (myEnc.read() / 4); // devide by 4 to fix 4x input jump
 
+ //Boundary Checking - Andy
+  if (newPos < 0) {
+    myEnc.write(7*4);
+    newPos = 7;
+    // oldPos = 1;
+  } else if (newPos > 7) {
+    myEnc.write(0*4);
+    newPos = 0;
+  }
+
   //Change in encoder value
   if (newPos != oldPos) {
     oldPos = newPos;
-    Serial.print("Pos:");
-    Serial.println(pos);
+    // Serial.print("Pos:");
+    // Serial.println(pos);
     Serial.print("new Pos:");
     Serial.println(newPos);
     Serial.println();
   }
 
-  //Boundary Checking
-  if (pos < 0) {
-    myEnc.write(0);
-    pos = 1;
-    oldPos = newPos = 0;
-    // oldPos = 1;
-  } else if (pos > 9) {
-    myEnc.write(0);
-    pos = 8;
-    oldPos = newPos = 7;
-    
-    // oldPos = 8;
-  }
-
-
-  pos = newPos + 1;
   
   switch (newPos) {
-    /*case 0:
-      pos = 8;
-      newPos = 7; 
-      myEnc.write(0);
-      break;*/
-    case 1:
+    case 0:
       drawbox(0, 0);
       break;
-    case 2:
+    case 1:
       drawbox(32, 0);
       break;
-    case 3:
+    case 2:
       drawbox(64, 0);
       break;
-    case 4:
+    case 3:
       drawbox(96, 0);
       break;
-    case 5:
+    case 4:
       drawbox(0, 32);
       break;
-    case 6:
+    case 5:
       drawbox(32, 32);
       break;
-    case 7:
+    case 6:
       drawbox(64, 32);
       break;
-    case 8:
+    case 7:
       drawbox(96, 32);
       break;
-    case 9:
-      pos = 1;
-      newPos = 0;
-      // oldPos = 1;
-      myEnc.write(0);
-      break;
-  }
+   }
 }
 
 void testdrawrect(void) {
