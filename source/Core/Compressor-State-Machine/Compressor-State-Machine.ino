@@ -17,6 +17,12 @@ Encoder myEnc(2, 3); // Always double check interupt pins.
 #define OLED_RESET     4 // Reset pin # (or -1 if sharing Arduino reset pin)
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
+long oldPos  = -999;
+int xShift = 0;
+int yShift = 0;
+long newPos = 1;
+int pos = 0;
+
 void setup() {
   Serial.begin(9600);
   // SSD1306_SWITCHCAPVCC = generate display voltage from 3.3V internally
@@ -28,7 +34,7 @@ void setup() {
   // Show initial display buffer contents on the screen --
   // the library initializes this with an Adafruit splash screen.
   display.display();
-  delay(100); // Pause for 2 seconds
+  delay(500); // Pause for 2 seconds
 
   // Clear the buffer
   display.clearDisplay();
@@ -39,25 +45,46 @@ void setup() {
   // Show the display buffer on the screen. You MUST call display() after
   // drawing commands to make them visible on screen!
   display.display();
-
+  //myEnc.write(0);
   // testanimate(logo_bmp, LOGO_WIDTH, LOGO_HEIGHT); // Animate bitmaps
-
 }
 
-long oldPos  = -999;
-int xShift = 0;
-int yShift = 0;
-
 void loop() {
-  long newPos = (myEnc.read() / 4); // devide by 4 to fix 4x input jump
+  newPos = (myEnc.read() / 4); // devide by 4 to fix 4x input jump
+
+  //Change in encoder value
   if (newPos != oldPos) {
-    if(newPos < 1 || newPos > 9){
-      myEnc.write(0);
-      newPos = 1;
-    }
+    oldPos = newPos;
+    Serial.print("Pos:");
+    Serial.println(pos);
+    Serial.print("new Pos:");
+    Serial.println(newPos);
+    Serial.println();
   }
+
+  //Boundary Checking
+  if (pos < 0) {
+    myEnc.write(0);
+    pos = 1;
+    oldPos = newPos = 0;
+    // oldPos = 1;
+  } else if (pos > 9) {
+    myEnc.write(0);
+    pos = 8;
+    oldPos = newPos = 7;
+    
+    // oldPos = 8;
+  }
+
+
+  pos = newPos + 1;
   
   switch (newPos) {
+    /*case 0:
+      pos = 8;
+      newPos = 7; 
+      myEnc.write(0);
+      break;*/
     case 1:
       drawbox(0, 0);
       break;
@@ -83,13 +110,12 @@ void loop() {
       drawbox(96, 32);
       break;
     case 9:
-      newPos = 1;
-      oldPos = 1;
+      pos = 1;
+      newPos = 0;
+      // oldPos = 1;
       myEnc.write(0);
       break;
   }
-    Serial.print("New Pos:");
-    Serial.println(newPos);
 }
 
 void testdrawrect(void) {
